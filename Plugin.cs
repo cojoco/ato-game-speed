@@ -23,7 +23,7 @@ namespace GameSpeed
     {
         public const string PluginGuid = "com.cojoco.gamespeed";
         public const string PluginName = "Game Speed";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log;
 
@@ -91,7 +91,13 @@ namespace GameSpeed
             float want;
             string now;
             bool inRoom = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null;
-            if (inRoom)
+            
+            if (IsMinigameActive())
+            {
+                want = 1f;
+                now = "minigame";
+            }
+            else if (inRoom)
             {
                 Coop();
                 object v = PhotonNetwork.CurrentRoom.CustomProperties?[KeySpeed];
@@ -222,6 +228,22 @@ namespace GameSpeed
             published = -1f;
             checkedPlayers.Clear();
             firstSeen.Clear();
+        }
+
+        private bool IsMinigameActive()
+        {
+            var gm = GameManager.Instance;
+            if (gm != null && gm.StartedTownMiniGame)
+                return true;
+            // Fallback: check specific minigame managers
+            return BettingGameManager.Instance != null
+                || BlackjackManager.Instance != null
+                || CardPairMemoryManager.Instance != null
+                || MemorySequenceManager.Instance != null
+                || HighLowManager.Instance != null
+                || CardPlayerManager.Instance != null
+                || CardPlayerPairsManager.Instance != null
+                || SpotTheDifferenceManager.Instance != null;
         }
     }
 }
